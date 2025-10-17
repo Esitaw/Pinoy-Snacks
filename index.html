@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Classic Pinoy Snacks</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>Classic Pinoy Snacks</h1>
+    <p class="lead">Pick any classic snack you want! We'll give you confirmation after buying and give you the right amount of change.</p>
+
+    <div class="grid">
+        <div class="card">
+            <img class="snack" src="https://images.deliveryhero.io/image/darsktores-ph/food/4800016105098.jpg?height=480" alt="Cheese Curls (classic)"/>
+            <div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                        <div style="font-weight:700">Cheese Curls (Classic)</div>
+                        <small class="muted">A nostalgic cheesy curl — discontinued.</small>
+                    </div>
+                    <div class="price">₱20.00 / pack</div>
+                </div>
+            </div>
+            <form class="snack-form" data-snack="Cheese Curls" data-price="20">
+                <label>Cash (₱)
+                    <div class="row"><input name="cash" type="number" step="0.01" placeholder="Enter cash" required></div>
+                </label>
+                <label>Quantity
+                    <div class="row"><input name="quantity" type="number" min="1" step="1" placeholder="Enter quantity" required></div>
+                </label>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <button class="btn" type="submit">Buy</button>
+                    <div class="status" aria-live="polite"></div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <img class="snack" src="https://nesabel.com/cdn/shop/products/pompom_56021891-b7d7-4164-8f2b-0eef21fe7a6d_1200x1200.jpg?v=1653847806" alt="Pompoms (classic)"/>
+            <div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                        <div style="font-weight:700">Pompoms</div>
+                        <small class="muted">Crunchy corn balls — beloved but no longer in stores.</small>
+                    </div>
+                    <div class="price">₱79.00 / 10 pieces</div>
+                </div>
+            </div>
+
+            <form class="snack-form" data-snack="Pompoms" data-price="79">
+                <label>Cash (₱)
+                    <div class="row"><input name="cash" type="number" step="0.01" placeholder="Enter cash" required></div>
+                </label>
+                <label>Quantity
+                    <div class="row"><input name="quantity" type="number" min="1" step="1" placeholder="Enter quantity" required></div>
+                </label>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <button class="btn" type="submit">Buy</button>
+                    <div class="status" aria-live="polite"></div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <img class="snack" src="https://cdn.store-assets.com/s/377840/i/17268496.jpg" alt="Voice Cracker Sandwich (classic)"/>
+            <div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                        <div style="font-weight:700">Voice Cracker Sandwich</div>
+                        <small class="muted">A crunchy cracker sandwich — a lost classic.</small>
+                    </div>
+                    <div class="price">₱57.00 / pack</div>
+                </div>
+            </div>
+
+        <form class="snack-form" data-snack="Voice Cracker Sandwich" data-price="57">
+            <label>Cash (₱)
+                <div class="row"><input name="cash" type="number" step="0.01" placeholder="Enter cash" required></div>
+            </label>
+            <label>Quantity
+                <div class="row"><input name="quantity" type="number" min="1" step="1" placeholder="Enter quantity" required></div>
+            </label>
+            <div style="display:flex;gap:8px;align-items:center">
+                <button class="btn" type="submit">Buy</button>
+                <div class="status" aria-live="polite"></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+  document.querySelectorAll('.snack-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = form.querySelector('.status');
+      statusEl.textContent = 'Processing...';
+      statusEl.className = 'status';
+
+      const snack = form.dataset.snack;
+      const price = Number(form.dataset.price);
+      const cash = form.querySelector('[name=cash]').value;
+      const quantity = form.querySelector('[name=quantity]').value;
+
+      // Front-end check for empty fields
+      if (cash === '' || quantity === '') {
+        statusEl.textContent = 'Please fill in both cash and quantity.';
+        statusEl.classList.add('result','error');
+        return;
+      }
+
+      const payload = { snack, price, cash, quantity };
+
+      try {
+        const resp = await fetch('api.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!resp.ok) throw new Error('Network response was not OK');
+        const data = await resp.json();
+
+        if (data.success) {
+          statusEl.textContent = `Transaction successful! Change: ₱${Number(data.change).toFixed(2)}`;
+          statusEl.classList.add('result');
+        } else {
+          statusEl.textContent = `Error: ${data.error || 'Unknown error'}`;
+          statusEl.classList.add('result','error');
+        }
+      } catch (err) {
+        statusEl.textContent = `Request failed: ${err.message}`;
+        statusEl.classList.add('result','error');
+      }
+    });
+  });
+  </script>
+</body>
+</html>
